@@ -1,10 +1,34 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/utils/supabase'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false)
+    const [user, setUser] = useState(null)
+    const router = useRouter()
+
+    useEffect(() => {
+        const getUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser()
+            setUser(user)
+        }
+        getUser()
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null)
+        })
+
+        return () => subscription.unsubscribe()
+    }, [])
+
+    const handleLogout = async () => {
+        await supabase.auth.signOut()
+        router.push('/')
+        router.refresh()
+    }
 
     return (
         <nav className="bg-white shadow-md mb-8">
@@ -30,12 +54,26 @@ export default function Navbar() {
                         </Link>
                     </div>
                     <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
-                        <Link href="/auth/login" className="text-gray-500 hover:text-primary px-3 py-2 rounded-md text-sm font-medium">
-                            Login
-                        </Link>
-                        <Link href="/auth/register" className="bg-primary text-white hover:bg-purple-700 px-4 py-2 rounded-md text-sm font-medium transition">
-                            Register
-                        </Link>
+                        {user ? (
+                            <div className="flex items-center space-x-4">
+                                <span className="text-sm text-gray-700">Hello, {user.user_metadata?.name || 'User'}</span>
+                                <button
+                                    onClick={handleLogout}
+                                    className="bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-md text-sm font-medium transition"
+                                >
+                                    Sign Out
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <Link href="/auth/login" className="text-gray-500 hover:text-primary px-3 py-2 rounded-md text-sm font-medium">
+                                    Login
+                                </Link>
+                                <Link href="/auth/register" className="bg-primary text-white hover:bg-purple-700 px-4 py-2 rounded-md text-sm font-medium transition">
+                                    Register
+                                </Link>
+                            </>
+                        )}
                     </div>
                     <div className="-mr-2 flex items-center sm:hidden">
                         <button
@@ -70,12 +108,23 @@ export default function Navbar() {
                         </Link>
                         <div className="border-t border-gray-200 pt-4 pb-3">
                             <div className="px-4 space-y-2">
-                                <Link href="/auth/login" className="block text-center w-full px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-primary bg-purple-50 hover:bg-purple-100">
-                                    Login
-                                </Link>
-                                <Link href="/auth/register" className="block text-center w-full px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-primary hover:bg-purple-700">
-                                    Register
-                                </Link>
+                                {user ? (
+                                    <button
+                                        onClick={handleLogout}
+                                        className="block text-center w-full px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-gray-600 hover:bg-gray-700"
+                                    >
+                                        Sign Out ({user.user_metadata?.name || 'User'})
+                                    </button>
+                                ) : (
+                                    <>
+                                        <Link href="/auth/login" className="block text-center w-full px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-primary bg-purple-50 hover:bg-purple-100">
+                                            Login
+                                        </Link>
+                                        <Link href="/auth/register" className="block text-center w-full px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-primary hover:bg-purple-700">
+                                            Register
+                                        </Link>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>

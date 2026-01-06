@@ -1,6 +1,13 @@
+import { supabase } from '@/utils/supabase'
 import Link from 'next/link'
 
-export default function Home() {
+export default async function Home() {
+  const { data: services } = await supabase
+    .from('services')
+    .select('*')
+    .limit(3)
+    .order('created_at', { ascending: false })
+
   return (
     <div className="bg-white">
       {/* Hero Section */}
@@ -45,7 +52,7 @@ export default function Home() {
         <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 bg-gray-100">
           <img
             className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full"
-            src="https://images.unsplash.com/photo-1581578731117-104f2a412727?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+            src="/hero.png"
             alt="Home services"
           />
         </div>
@@ -103,27 +110,42 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 mb-8">Popular Services</h2>
           <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 gap-x-6 lg:grid-cols-3 xl:gap-x-8">
-            {['Cleaning', 'Plumbing', 'Electrical'].map((service) => (
-              <div key={service} className="group relative border rounded-lg p-4 hover:shadow-lg transition">
-                <div className="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60 lg:aspect-none">
-                  <div className="flex items-center justify-center h-full text-gray-400">
-                    Image
+            {services && services.length > 0 ? (
+              services.map((service) => (
+                <div key={service.id} className="group relative border rounded-lg p-4 hover:shadow-lg transition">
+                  <div className="w-full min-h-60 bg-gray-200 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-60 lg:aspect-none">
+                    {service.image_url ? (
+                      <img
+                        src={service.image_url}
+                        alt={service.name}
+                        className="w-full h-full object-center object-cover lg:w-full lg:h-full"
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full text-gray-400">
+                        No Image
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-4 flex justify-between">
+                    <div>
+                      <h3 className="text-sm text-gray-700">
+                        <Link href={`/booking?serviceId=${service.id}`}>
+                          <span aria-hidden="true" className="absolute inset-0" />
+                          {service.name}
+                        </Link>
+                      </h3>
+                      {service.city && <p className="mt-1 text-sm text-gray-500">{service.city}</p>}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-medium text-gray-900">PKR {service.price}</p>
+                      <p className="text-xs text-gray-500">{service.duration} hrs</p>
+                    </div>
                   </div>
                 </div>
-                <div className="mt-4 flex justify-between">
-                  <div>
-                    <h3 className="text-sm text-gray-700">
-                      <Link href="/services">
-                        <span aria-hidden="true" className="absolute inset-0" />
-                        {service} Service
-                      </Link>
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-500">Best in town</p>
-                  </div>
-                  <p className="text-sm font-medium text-gray-900">From $50</p>
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <div className="col-span-3 text-center text-gray-500">No services found.</div>
+            )}
           </div>
           <div className="mt-8 text-center">
             <Link href="/services" className="text-primary font-medium hover:text-purple-700">

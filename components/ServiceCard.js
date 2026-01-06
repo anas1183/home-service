@@ -24,7 +24,7 @@ export default function ServiceCard({ service }) {
                 </div>
                 <div className="mt-4">
                     <div className="flex justify-between items-center mb-4">
-                        <p className="text-lg font-bold text-primary">${service.price}</p>
+                        <p className="text-lg font-bold text-primary">PKR {service.price}</p>
                         <p className="text-sm text-gray-500">{service.duration}</p>
                     </div>
                     <Link href={`/booking?serviceId=${service.id}`} className="w-full block text-center bg-primary border border-transparent rounded-md py-2 px-4 text-sm font-medium text-white hover:bg-purple-700 transition-colors">

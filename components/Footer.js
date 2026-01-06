@@ -8,7 +8,6 @@ export default function Footer() {
                     </div>
                     <div className="flex space-x-6">
                         {/* Social links or other info */}
-                        <span className="text-gray-400">Made with ❤️ for You</span>
                     </div>
                 </div>
             </div>
